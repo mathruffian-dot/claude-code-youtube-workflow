@@ -1,0 +1,4 @@
+# working/ — 中間產物放這裡：剪好的影片、四階段字幕（raw.json / raw.srt /
+# vocab.srt / clean.srt）、標題候選。一支影片一個資料夾：working/<video-id>/
+# 字幕檔請放在 working/<video-id>/_subtitles/，這層要先手動建立。
+# 這個資料夾的內容不進版控（見 .gitignore），保留此檔只是為了維持目錄結構。

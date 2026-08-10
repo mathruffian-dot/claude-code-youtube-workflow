@@ -1,0 +1,4 @@
+# output/ — 最終交付包放這裡，一支影片一個資料夾：output/<YouTube 標題>/
+# 長片 5 檔（mp4 / srt / txt / cover.png / metadata.md）、短片 7 檔。
+# 這裡面是你的逐字稿、封面與頻道策略，.gitignore 已整個擋掉，切勿放寬。
+# 保留此檔只是為了維持目錄結構。

@@ -1,0 +1,21 @@
+{
+  "_說明": "把這個檔複製成 config/channel.json 再改。JSON 不支援註解，每個欄位的完整說明see docs/CUSTOMIZE.md 第 4 節。底線開頭的欄位會被忽略，可以整個刪掉。",
+
+  "CHANNEL_NAME": "",
+  "_CHANNEL_NAME": "你的頻道名稱。Agent 寫封面 prompt 與 metadata 文案時會用它自稱。留空字串就不會出現在文案裡。",
+
+  "CHANNEL_TAG": "",
+  "_CHANNEL_TAG": "短片 metadata 的頻道 Hashtag，不含 #，直接寫 MyChannel。留空字串則短片只會有 #Shorts。",
+
+  "AGENT_TAG": "",
+  "_AGENT_TAG": "輸出資料夾名稱的後綴，例如設成 ' [Claude]' 會產生 output/某某標題 [Claude]/。預設空字串。原始設計是為了把同一支影片交給不同 AI 代理人的成果分開比較；不做這種比較就別開。注意方括號在 PowerShell 是萬用字元，開了之後所有檔案操作都要加 -LiteralPath。",
+
+  "ACCENT_COLOR": "",
+  "_ACCENT_COLOR": "封面主強調色。寫 hex（#FF8C42）或色名（orange）都可以，它只是被寫進生圖 prompt。留空時 Agent 會依 assets/style/cover-style.md 自行決定。",
+
+  "END_CARD_TEXT": "完整影片請見說明欄",
+  "_END_CARD_TEXT": "短片結尾字卡的文字。由程式 add_end_card.py 讀取。指令列的 --text 優先於這個設定。",
+
+  "FONT_PATH": "",
+  "_FONT_PATH": "結尾字卡要用的中文字型「絕對路徑」，例如 C:/Windows/Fonts/msjh.ttc、/System/Library/Fonts/PingFang.ttc、/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc。留空時 add_end_card.py 會走平台內建 fallback 清單，多數情況夠用。這個欄位只影響字卡，不影響燒字幕（燒字幕用 burn_subtitles.py 的 --font-name / --fonts-dir）。"
+}

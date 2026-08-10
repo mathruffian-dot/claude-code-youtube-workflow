@@ -1,0 +1,55 @@
+name: CI
+
+# 這支 CI 刻意保持最小：只做「不需要外部資源就能驗證的事」。
+#   - 不安裝 ffmpeg / auto-editor（那是使用者本機的環境問題，裝了也只是拖慢 CI）
+#   - 不呼叫任何 API、不需要任何 secret（沒有 key，也就沒有洩漏 key 的風險）
+# 它要擋下的是最常見的兩種 PR 事故：Python 語法打錯、以及個資殘留在檔案裡。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 取出程式碼
+        uses: actions/checkout@v4
+
+      - name: 安裝 Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # 全 repo 的 .py 逐檔編譯。純語法檢查，不 import、不執行，
+      # 所以沒裝 auto-editor / openai 也不會誤報。
+      - name: 語法檢查（py_compile）
+        run: |
+          set -e
+          found=0
+          while IFS= read -r -d '' file; do
+            found=$((found + 1))
+            python -m py_compile "$file"
+          done < <(find . -name '__pycache__' -prune -o -name '*.py' -print0)
+          echo "已編譯 $found 支 Python 腳本"
+          if [ "$found" -eq 0 ]; then
+            echo "找不到任何 .py，檔案結構可能壞了"
+            exit 1
+          fi
+
+      # 檢查 SKILL.md frontmatter、SKILL.md 引用的腳本是否都存在、
+      # config/ 四個範本是否齊全、.gitignore 有沒有擋掉該擋的，
+      # 以及最重要的：有沒有個人資訊殘留（人名、家目錄絕對路徑、疑似 API key）。
+      - name: repo 自我檢查（quick_validate）
+        run: python scripts/quick_validate.py
+
+      # 跨段替換引擎的單元測試。它是整條字幕鏈裡唯一「改了文字還要保住段數與
+      # 時間碼」的地方，壞掉會讓 validate_srt.py 的硬關卡直接擋下所有交付。
+      - name: 跨段替換引擎單元測試
+        run: python skills/youtube-video-workflow/scripts/test_cross_segment.py
