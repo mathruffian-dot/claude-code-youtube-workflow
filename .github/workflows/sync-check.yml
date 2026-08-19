@@ -1,0 +1,59 @@
+name: 姊妹專案同步檢查
+
+# 這條工作流是為了防止「同一份腳本、兩個 repo」悄悄長歪。
+# Claude Code 版 與姊妹專案 chatgpt-codex-youtube-workflow 的共用檔案必須逐位元組相同；
+# 平台專屬檔案（SKILL.md、入口檔、references 中的行銷與設定說明）不在檢查範圍。
+
+on:
+  push:
+    paths:
+      - 'skills/youtube-video-workflow/scripts/**'
+      - 'skills/youtube-video-workflow/references/cleanup-rules.md'
+  pull_request:
+  schedule:
+    - cron: '0 1 * * 1'   # 每週一 09:00（台灣時間）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    name: 比對共用腳本
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 取得姊妹專案
+        run: git clone --depth 1 https://github.com/mathruffian-dot/chatgpt-codex-youtube-workflow.git /tmp/sister
+
+      - name: 比對
+        run: |
+          MINE="skills/youtube-video-workflow"
+          THEIRS="/tmp/sister/.agents/skills/youtube-video-workflow"
+          drift=0
+
+          check() {
+            local rel="$1" a="$MINE/$1" b="$THEIRS/$1"
+            if [ ! -f "$a" ]; then echo "::error::本 repo 缺少 $rel（姊妹專案有）"; drift=1; return; fi
+            if [ ! -f "$b" ]; then echo "::error::姊妹專案缺少 $rel"; drift=1; return; fi
+            if ! diff -q <(tr -d '\r' < "$a") <(tr -d '\r' < "$b") >/dev/null; then
+              echo "::error file=$a::$rel 與姊妹專案內容不同"
+              diff <(tr -d '\r' < "$a") <(tr -d '\r' < "$b") | head -20
+              drift=1
+            fi
+          }
+
+          # 兩邊 scripts/ 底下的檔案聯集，逐一比對
+          for f in $( { ls "$MINE/scripts" 2>/dev/null; ls "$THEIRS/scripts" 2>/dev/null; } | sort -u ); do
+            check "scripts/$f"
+          done
+          check "references/cleanup-rules.md"
+
+          if [ "$drift" -ne 0 ]; then
+            echo ""
+            echo "共用腳本已與姊妹專案 chatgpt-codex-youtube-workflow 不同步。"
+            echo "修正方式：把正確的版本複製到另一個 repo 的對應路徑後一起推送。"
+            exit 1
+          fi
+          echo "✅ 共用檔案與姊妹專案完全一致"
